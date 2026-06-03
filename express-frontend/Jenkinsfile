@@ -17,17 +17,26 @@ pipeline {
 
         stage('Install Dependencies') {
             steps {
-                dir("${APP_DIR}") {
-                    sh 'npm install'
-                }
+                // Install on the live app path (ubuntu user) to avoid workspace npm network issues.
+                sh '''
+                    sudo -u ubuntu bash -lc "
+                      set -e
+                      cd ${DEPLOY_ROOT}/${APP_DIR}
+                      npm install --no-audit --no-fund
+                    "
+                '''
             }
         }
 
         stage('Test') {
             steps {
-                dir("${APP_DIR}") {
-                    sh 'npm test'
-                }
+                sh '''
+                    sudo -u ubuntu bash -lc "
+                      set -e
+                      cd ${DEPLOY_ROOT}/${APP_DIR}
+                      npm test
+                    "
+                '''
             }
         }
 
@@ -39,7 +48,7 @@ pipeline {
                       cd ${DEPLOY_ROOT}
                       git pull origin main
                       cd ${APP_DIR}
-                      npm install
+                      npm install --no-audit --no-fund
                       pm2 restart ${APP_NAME} || pm2 start ecosystem.config.js
                       pm2 save
                     "
