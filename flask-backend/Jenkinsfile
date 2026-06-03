@@ -2,9 +2,10 @@ pipeline {
     agent any
 
     environment {
-        APP_NAME = 'flask-backend'
-        APP_DIR  = 'flask-backend'
-        VENV     = 'venv'
+        APP_NAME    = 'flask-backend'
+        APP_DIR     = 'flask-backend'
+        DEPLOY_ROOT = '/home/ubuntu/app'
+        VENV        = 'venv'
     }
 
     stages {
@@ -40,22 +41,27 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                // pm2 restart if the app already exists, otherwise start it.
-                dir("${APP_DIR}") {
-                    sh '''
-                        pm2 restart ${APP_NAME} || pm2 start ecosystem.config.js
-                        pm2 save
-                    '''
-                }
+                // Deploy to the same folder pm2 uses (ubuntu user), not Jenkins workspace.
+                sh '''
+                    sudo -u ubuntu bash -lc "
+                      set -e
+                      cd ${DEPLOY_ROOT}
+                      git pull origin main
+                      cd ${APP_DIR}
+                      python3 -m venv ${VENV} 2>/dev/null || true
+                      . ${VENV}/bin/activate
+                      pip install -r requirements.txt
+                      deactivate
+                      pm2 restart ${APP_NAME} || pm2 start ecosystem.config.js
+                      pm2 save
+                    "
+                '''
             }
         }
 
         stage('Health Check') {
             steps {
-                sh '''
-                    sleep 5
-                    curl -f http://localhost:5000/health
-                '''
+                sh 'sleep 5 && curl -f http://localhost:5000/health'
             }
         }
     }

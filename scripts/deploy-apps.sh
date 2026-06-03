@@ -37,9 +37,8 @@ cd "${APP_ROOT}/express-frontend"
 npm install
 pm2 restart express-frontend || pm2 start ecosystem.config.js
 
-# ---- Persist pm2 across reboots ----
+# ---- Persist pm2 process list (avoid "pm2 startup" — it can hang the script) ----
 pm2 save
-pm2 startup systemd -u "$(whoami)" --hp "${HOME_DIR}" | tail -1 || true
 
 echo ""
 echo ">>> Deployed. Status:"

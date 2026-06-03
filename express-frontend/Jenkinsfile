@@ -4,6 +4,7 @@ pipeline {
     environment {
         APP_NAME    = 'express-frontend'
         APP_DIR     = 'express-frontend'
+        DEPLOY_ROOT = '/home/ubuntu/app'
         BACKEND_URL = 'http://localhost:5000'
     }
 
@@ -32,22 +33,23 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                // pm2 restart if the app already exists, otherwise start it.
-                dir("${APP_DIR}") {
-                    sh '''
-                        pm2 restart ${APP_NAME} || pm2 start ecosystem.config.js
-                        pm2 save
-                    '''
-                }
+                sh '''
+                    sudo -u ubuntu bash -lc "
+                      set -e
+                      cd ${DEPLOY_ROOT}
+                      git pull origin main
+                      cd ${APP_DIR}
+                      npm install
+                      pm2 restart ${APP_NAME} || pm2 start ecosystem.config.js
+                      pm2 save
+                    "
+                '''
             }
         }
 
         stage('Health Check') {
             steps {
-                sh '''
-                    sleep 5
-                    curl -f http://localhost:3000/health
-                '''
+                sh 'sleep 5 && curl -f http://localhost:3000/health'
             }
         }
     }
