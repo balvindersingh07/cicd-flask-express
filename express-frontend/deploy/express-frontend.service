@@ -1,0 +1,19 @@
+# Optional systemd alternative to pm2.
+# Copy to /etc/systemd/system/express-frontend.service, then:
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now express-frontend
+[Unit]
+Description=Express Frontend
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/express-frontend
+Environment="PORT=3000"
+Environment="BACKEND_URL=http://localhost:5000"
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

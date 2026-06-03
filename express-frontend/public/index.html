@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Express + Flask on EC2</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --accent: #38bdf8;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        background: radial-gradient(circle at top, #1e293b, var(--bg));
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid #334155;
+        border-radius: 16px;
+        padding: 32px;
+        width: 100%;
+        max-width: 560px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      }
+      h1 { margin: 0 0 4px; font-size: 1.6rem; }
+      .sub { color: var(--muted); margin-bottom: 24px; font-size: 0.9rem; }
+      button {
+        background: var(--accent);
+        color: #082f49;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 0.95rem;
+      }
+      button:hover { opacity: 0.9; }
+      pre {
+        background: #0b1220;
+        border: 1px solid #334155;
+        border-radius: 10px;
+        padding: 16px;
+        margin-top: 20px;
+        overflow-x: auto;
+        font-size: 0.85rem;
+        color: #7dd3fc;
+      }
+      .row { display: flex; gap: 12px; align-items: center; }
+      .badge {
+        font-size: 0.75rem;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #334155;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Express Frontend</h1>
+      <p class="sub">
+        Served by Express (port 3000) · data fetched from Flask (port 5000)
+      </p>
+      <div class="row">
+        <button onclick="loadData()">Fetch backend data</button>
+        <span class="badge" id="status">idle</span>
+      </div>
+      <pre id="output">Click the button to call the Flask backend through Express.</pre>
+    </div>
+
+    <script>
+      async function loadData() {
+        const status = document.getElementById("status");
+        const output = document.getElementById("output");
+        status.textContent = "loading...";
+        try {
+          const res = await fetch("/api/data");
+          const data = await res.json();
+          status.textContent = res.ok ? "ok" : "error";
+          output.textContent = JSON.stringify(data, null, 2);
+        } catch (e) {
+          status.textContent = "error";
+          output.textContent = "Request failed: " + e.message;
+        }
+      }
+    </script>
+  </body>
+</html>

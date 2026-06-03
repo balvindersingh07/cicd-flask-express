@@ -1,0 +1,18 @@
+# Optional systemd alternative to pm2.
+# Copy to /etc/systemd/system/flask-backend.service, then:
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now flask-backend
+[Unit]
+Description=Flask Backend (gunicorn)
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/flask-backend
+Environment="PORT=5000"
+ExecStart=/home/ubuntu/flask-backend/venv/bin/gunicorn -w 2 -b 0.0.0.0:5000 app:app
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

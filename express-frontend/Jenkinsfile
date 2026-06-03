@@ -1,0 +1,63 @@
+pipeline {
+    agent any
+
+    environment {
+        APP_NAME    = 'express-frontend'
+        APP_DIR     = 'express-frontend'
+        BACKEND_URL = 'http://localhost:5000'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                dir("${APP_DIR}") {
+                    sh 'npm install'
+                }
+            }
+        }
+
+        stage('Test') {
+            steps {
+                dir("${APP_DIR}") {
+                    sh 'npm test'
+                }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                // pm2 restart if the app already exists, otherwise start it.
+                dir("${APP_DIR}") {
+                    sh '''
+                        pm2 restart ${APP_NAME} || pm2 start ecosystem.config.js
+                        pm2 save
+                    '''
+                }
+            }
+        }
+
+        stage('Health Check') {
+            steps {
+                sh '''
+                    sleep 5
+                    curl -f http://localhost:3000/health
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "${APP_NAME} deployed successfully."
+        }
+        failure {
+            echo "${APP_NAME} pipeline failed. Check the logs above."
+        }
+    }
+}
